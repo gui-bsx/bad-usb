@@ -62,7 +62,7 @@ Os dois scripts:
 ## Instalação rápida
 
 ```powershell
-git clone https://github.com/gui-bsx/compartilhar-smb-windows.git
+git clone https://github.com/gui-bsx/ps1-scripts.git
 ```
 
 Copie os dois arquivos `.ps1` para uma pasta **sem espaços** e de caminho curto, por exemplo `C:\SMB` (é o caminho usado nos comandos do Win+R abaixo):
@@ -289,7 +289,7 @@ Test-NetConnection IP-DO-PC -Port 445
 ## Estrutura do repositório
 
 ```text
-compartilhar-smb-windows/
+ps1-scripts/
 ├── Compartilhar-DiscoLocal.ps1   # compartilha a raiz do disco do sistema
 ├── Compartilhar-Documentos.ps1   # compartilha a pasta Documentos
 └── README.md
