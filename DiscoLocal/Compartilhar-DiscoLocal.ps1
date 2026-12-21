@@ -259,7 +259,9 @@ if ($GrantUserProfiles) {
             $_.LocalPath -and (-not $_.Special) -and ($_.LocalPath -like "$env:SystemDrive\Users\*")
         } | Sort-Object LocalPath)
 
+    Write-Host 'Aplicando permissao NTFS nos perfis de usuario. Pode demorar varios minutos na primeira execucao...'
     foreach ($profile in $profiles) {
+        Write-Host "  Perfil: $($profile.LocalPath) (aguarde...)"
         & icacls.exe $profile.LocalPath /grant "${principalName}:${icaclsRights}" /Q | Out-Null
         if ($LASTEXITCODE -ne 0) {
             Write-Warning "icacls retornou codigo $LASTEXITCODE em '$($profile.LocalPath)'. Alguns arquivos protegidos podem ter sido ignorados."

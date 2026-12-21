@@ -490,6 +490,7 @@ foreach ($target in $targets) {
             New-SmbShare @shareParams | Out-Null
         }
 
+        Write-Host "Ajustando permissoes NTFS em '$($target.Documents)' (pode demorar em pastas grandes)..."
         & icacls.exe $target.Documents /grant "${principalName}:${icaclsRights}" /Q | Out-Null
         if ($LASTEXITCODE -ne 0) {
             Write-Warning "icacls retornou codigo $LASTEXITCODE ao ajustar permissoes em '$($target.Documents)'. O script continua, mas verifique as permissoes NTFS."
