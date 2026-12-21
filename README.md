@@ -12,7 +12,7 @@
 </div>
 
 > [!WARNING]
-> **A senha da conta SMB é fixa e fraca por padrão: `3545`.** Os scripts foram pensados para uso doméstico em rede local confiável. Qualquer dispositivo na mesma rede que descubra a conta pode tentar adivinhá-la. Se puder, troque a senha (veja [Alterar a senha](#alterar-a-senha)) e nunca exponha a porta 445 na internet.
+> **A senha da conta SMB é fixa e visível no código: `AG2023melhor`.** Os scripts foram pensados para uso doméstico em rede local confiável. Qualquer dispositivo na mesma rede que descubra a conta pode tentar adivinhá-la. Se puder, troque a senha (veja [Alterar a senha](#alterar-a-senha)) e nunca exponha a porta 445 na internet.
 
 ## Índice
 
@@ -41,7 +41,7 @@ Tudo fica dentro da pasta [`SMB/`](SMB/); apenas o `README.md` permanece na raiz
 
 Os dois scripts PowerShell:
 
-- criam ou atualizam a conta local dedicada `smbuser` (senha fixa `3545`, sem privilégios de administrador);
+- criam ou atualizam a conta local dedicada `smbuser` (senha fixa `AG2023melhor`, sem privilégios de administrador);
 - compartilham via SMB com **somente leitura** por padrão;
 - criam a regra de firewall `SMB Compartilhado - LAN` (TCP 445, somente perfis **Privado** e **Domínio**, origem `LocalSubnet`);
 - **se auto-elevam via UAC** quando executados sem privilégio de administrador;
@@ -56,7 +56,7 @@ Os dois scripts PowerShell:
 - Uma conta com permissão de administrador para aprovar o UAC
 - Rede local configurada como **Privada** ou **Domínio** (o script não altera rede Pública)
 - Sistema de arquivos NTFS
-- Política de senha que aceite `3545` (mínimo de 4 caracteres)
+- Política de senha que aceite `AG2023melhor` (12 caracteres, com letras e números)
 - Porta TCP 445 livre e serviço `LanmanServer` ativo
 
 > [!NOTE]
@@ -180,7 +180,7 @@ URLs usadas (redirecionam para o raw do branch `main`):
 
 1. **Auto-elevação** — se o processo não estiver como Administrador e não for `-Check`, o script chama `Start-Process powershell.exe -Verb RunAs` repassando apenas os parâmetros usados, e sai. A janela elevada fecha ao terminar a execução.
 2. **Alvo** — `Compartilhar-Documentos.ps1` descobre a pasta Documentos via `[Environment]::GetFolderPath('MyDocuments')` (respeita OneDrive e o idioma do Windows). Para outros perfis, lê o valor `Personal` do registro do usuário (carregando o hive temporariamente se necessário), com fallback para `Documents`/`Documentos`. `Compartilhar-DiscoLocal.ps1` usa a raiz de `$env:SystemDrive`.
-3. **Conta local** — cria ou atualiza a conta **local** `smbuser` (não é conta Microsoft), com a senha fixa definida em `$script:SmbPassword = '3545'`, sem expiração, no grupo `Usuários` e sem privilégios de administrador.
+3. **Conta local** — cria ou atualiza a conta **local** `smbuser` (não é conta Microsoft), com a senha fixa definida em `$script:SmbPassword = 'AG2023melhor'`, sem expiração, no grupo `Usuários` e sem privilégios de administrador.
 4. **Compartilhamento SMB** — cria ou atualiza o share com acesso `Read` (ou `Change` com `-ReadWrite`) para `COMPUTADOR\smbuser`.
 5. **NTFS** — concede leitura herdada ao `smbuser` no alvo:
    - no script de Documentos: na pasta Documentos;
@@ -200,13 +200,13 @@ URLs usadas (redirecionam para o raw do branch `main`):
 | `-AccountName <nome>` | ambos | Nome da conta local dedicada (padrão: `smbuser`) |
 | `-ShareName <nome>` | ambos | Nome do compartilhamento (padrão: `Documentos` / `DiscoLocal`; com `-AllUserProfiles` vira `Documentos-<perfil>`) |
 | `-ReadWrite` | ambos | Permite leitura e escrita (padrão: somente leitura). No disco inteiro é perigoso |
-| `-ReuseExisting` | ambos | Permite reutilizar uma conta local existente com o nome informado, redefinindo a senha para `3545` |
+| `-ReuseExisting` | ambos | Permite reutilizar uma conta local existente com o nome informado, redefinindo a senha para `AG2023melhor` |
 | `-TargetUser <usuário>` | Documentos | Compartilha os Documentos de outro perfil (ex.: `COMPUTADOR\usuario` ou `DOMINIO\usuario`) |
 | `-AllUserProfiles` | Documentos | Compartilha os Documentos de todos os perfis em `C:\Users`, um share por perfil |
 | `-GrantUserProfiles` | DiscoLocal | Concede permissão NTFS nos perfis de `C:\Users` (leitura; vira modificação com `-ReadWrite`) |
 
 > [!NOTE]
-> Não existe mais parâmetro `-Password` nem geração de senha aleatória. A senha é sempre `3545`, definida na variável `$script:SmbPassword` de cada script.
+> Não existe mais parâmetro `-Password` nem geração de senha aleatória. A senha é sempre `AG2023melhor`, definida na variável `$script:SmbPassword` de cada script.
 
 Exemplos:
 
@@ -235,7 +235,7 @@ O celular precisa estar na **mesma rede local** do PC e a rede não pode ter iso
 | Porta | `445` |
 | Share | `Documentos` ou `DiscoLocal` |
 | Usuário | `COMPUTADOR\smbuser` (substitua `COMPUTADOR` pelo nome do PC) |
-| Senha | `3545` |
+| Senha | `AG2023melhor` |
 
 Apps que funcionam como clientes SMB no Android: **Haven**, **Material Files**, **Cx File Explorer**, **Solid Explorer** e **X-plore**. No iPhone, o app nativo **Arquivos** aceita `smb://` (Navegar → `…` → Conectar ao Servidor).
 
@@ -250,7 +250,7 @@ smb://IP-DO-PC/DiscoLocal
 
 ```powershell
 net use \\IP-DO-PC\Documentos /user:COMPUTADOR\smbuser *
-# digite 3545 quando pedir a senha
+# digite AG2023melhor quando pedir a senha
 dir \\IP-DO-PC\Documentos
 net use \\IP-DO-PC\Documentos /delete
 ```
@@ -259,7 +259,7 @@ Se o teste local funcionar mas o celular não conectar, verifique o perfil de re
 
 ## Segurança
 
-- **Senha fixa e curta (`3545`)** — fácil de adivinhar por qualquer dispositivo na mesma LAN. O script limita o SMB à rede local e o acesso é somente leitura por padrão, mas o ideal é usar uma senha mais forte.
+- **Senha fixa no código (`AG2023melhor`)** — é uma senha conhecida de quem vê o repositório. O script limita o SMB à rede local e o acesso é somente leitura por padrão, mas troque a senha se o repositório for compartilhado ou se quiser mais segurança.
 - **Nunca faça port forwarding da porta 445** no roteador. Para acesso fora de casa, use uma VPN (WireGuard, Tailscale etc.).
 - **`-GrantUserProfiles`** libera leitura de **todos os perfis** de `C:\Users` (Documentos, Downloads, AppData, histórico de navegador etc.) para o `smbuser`. Use apenas se precisar e em PC pessoal.
 - **`-ReadWrite` no disco inteiro** permite alterar arquivos do Windows e de todos os usuários. Evite; se precisar, use somente em rede confiável e por tempo limitado.
@@ -272,7 +272,7 @@ Se o teste local funcionar mas o celular não conectar, verifique o perfil de re
 Edite a linha abaixo **nos dois scripts** (o valor é lido a cada execução) e rode novamente:
 
 ```powershell
-$script:SmbPassword = '3545'
+$script:SmbPassword = 'AG2023melhor'
 ```
 
 Se o Windows recusar a senha por política (mínimo de caracteres ou complexidade), use uma senha que atenda à política local; o erro virá do `New-LocalUser`/`Set-LocalUser`.
@@ -311,7 +311,7 @@ icacls "$env:USERPROFILE\Documents" /remove:g "COMPUTADOR\smbuser"
 | DuckyScript digita `^`, `~`, `;` no lugar de `"`, `'`, `:` | Layout do Bruce diferente do layout ativo do Windows | Use `Portuguese (Brazil)` no Bruce + Windows ABNT2, ou `English (US)` nos dois (adicione o layout en-US no Windows se necessário) |
 | Celular não encontra o PC | Redes diferentes, rede de convidados com isolamento ou firewall de terceiros | Use o mesmo Wi-Fi/LAN; desative isolamento de clientes; libere TCP 445 no firewall de terceiros |
 | Aviso de que a rede está como Pública | Perfil de rede `Public` | Em rede confiável: `Set-NetConnectionProfile -InterfaceAlias 'Wi-Fi' -NetworkCategory Private` |
-| Acesso negado ao conectar | Usuário/senha incorretos ou falta NTFS | Use `COMPUTADOR\smbuser` e `3545`; para disco, use `-GrantUserProfiles` |
+| Acesso negado ao conectar | Usuário/senha incorretos ou falta NTFS | Use `COMPUTADOR\smbuser` e `AG2023melhor`; para disco, use `-GrantUserProfiles` |
 | `Erro 1219` no `net use` | Já existe conexão com o mesmo servidor | `net use \\IP-DO-PC\Documentos /delete` e tente de novo |
 | Senha recusada ao criar/atualizar a conta | Política de senha local/domínio | Troque `$script:SmbPassword` por uma senha que cumpra a política |
 | Script não eleva | UAC cancelado ou conta sem permissão de administrador | Rode novamente e clique em Sim; use uma conta admin |
@@ -335,7 +335,7 @@ Test-NetConnection IP-DO-PC -Port 445
 | Windows Server 2016+ | Sim | No Server Core, rode em um PowerShell já elevado; o auto-UAC não é interativo |
 | Windows 7 / 8 / 8.1 | Não | Faltam `Get-LocalUser`/`New-LocalUser`; sistemas fora de suporte |
 | Windows 10/11 em S Mode | Não | Restrições de execução de scripts e binários fora da Store |
-| PC com GPO/EDR restritivo | Pode falhar | Políticas podem bloquear conta local, share, firewall ou senha de 4 caracteres |
+| PC com GPO/EDR restritivo | Pode falhar | Políticas podem bloquear conta local, share, firewall ou a senha definida no script |
 | Firewall de terceiros | Parcial | A regra do Windows Firewall é criada, mas o firewall de terceiros pode bloquear a 445 |
 | Rede Pública | Não (por design) | A regra cobre apenas perfis Privado e Domínio |
 

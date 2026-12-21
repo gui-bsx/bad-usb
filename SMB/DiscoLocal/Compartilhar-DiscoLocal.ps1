@@ -6,7 +6,7 @@
 .DESCRIPTION
     Script generico para Windows 10/11 (Home, Pro, Enterprise ou Education) e Server 2016+.
     - Descobre automaticamente o disco onde o Windows esta instalado ($env:SystemDrive) e compartilha a raiz.
-    - Cria ou atualiza uma conta local dedicada (padrao: smbuser) com senha fixa definida no script (3545).
+    - Cria ou atualiza uma conta local dedicada (padrao: smbuser) com senha fixa definida no script (AG2023melhor).
     - Cria/atualiza o compartilhamento SMB e a regra de firewall (TCP 445, apenas rede local).
     - Nao cria pasta nova e nao altera a conta do usuario que executa o script.
     - O acesso e SOMENTE LEITURA por padrao; use -ReadWrite para permitir escrita.
@@ -50,7 +50,7 @@
 
 .NOTES
     Execute em um PowerShell como Administrador.
-    A senha da conta SMB e fixa neste script: 3545.
+    A senha da conta SMB e fixa neste script: AG2023melhor.
     Use somente em computadores que voce administra e com autorizacao.
 #>
 [CmdletBinding()]
@@ -66,7 +66,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $script:Marker = 'Compartilhar-DiscoLocal.ps1'
 $script:ComputerName = $env:COMPUTERNAME
-$script:SmbPassword = '3545'
+$script:SmbPassword = 'AG2023melhor'
 
 # Se nao estiver elevado (e nao for -Check), reabre o proprio script via UAC.
 if (-not $Check) {
