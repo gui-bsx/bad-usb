@@ -73,7 +73,6 @@ if (-not $Check) {
     $currentPrincipal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
     if (-not $currentPrincipal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
         $elevatedArgs = @(
-            '-NoExit',
             '-NoProfile',
             '-ExecutionPolicy', 'Bypass',
             '-File', ('"' + $PSCommandPath + '"')
