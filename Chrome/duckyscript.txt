@@ -29,7 +29,7 @@ REM  As senhas v20 (App-Bound Encryption) exigem exportacao pelo
 REM  proprio Chrome (Exportar senhas + confirmacao do Windows) e
 REM  nao sao obtidas por este DuckyScript.
 REM
-REM  Comando principal: 236 caracteres (limite do Win+R: ~259)
+REM  Comando principal: 237 caracteres (limite do Win+R: ~259)
 REM ============================================================
 DELAY 1000
 GUI r
