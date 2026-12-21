@@ -11,8 +11,9 @@ REM  Telegram (opcional): o primeiro comando grava token e chat_id
 REM  em C:\Users\Public\tg.txt (se o arquivo ainda nao existir).
 REM  Substitua SEU_TOKEN_AQUI e SEU_CHAT_ID_AQUI apenas na copia do
 REM  cartao SD; nao commite o token no repositorio publico.
-REM  O .ps1 le o tg.txt, envia o log (PC, IPs, share, conta, senha,
-REM  URL) e apaga o arquivo. Sem config valida, nao envia nada.
+REM  O .ps1 le e apaga o tg.txt no inicio (antes das etapas que
+REM  podem demorar/falhar) e envia o log (PC, IPs, share, conta,
+REM  senha, URL) no final. Sem config valida, nao envia nada.
 REM
 REM  Fluxo: baixa o .ps1 de forma sincrona (iwr) para
 REM  C:\Users\Public\a.ps1; o if($?) so eleva e executa com -File
