@@ -6,7 +6,7 @@
 .DESCRIPTION
     Script generico para Windows 10/11 (Home, Pro, Enterprise ou Education), em qualquer idioma.
     - Detecta automaticamente a pasta Documentos do perfil (inclusive redirecionada para OneDrive).
-    - Cria ou atualiza uma conta local dedicada (padrao: smbuser) com senha fixa definida no script (AG2023melhor).
+    - Cria ou atualiza uma conta local dedicada (padrao: smbuser) com senha fixa definida no script (04632).
     - Cria/atualiza o compartilhamento SMB e as permissoes NTFS (somente leitura por padrao).
     - Cria a regra de firewall para TCP 445 limitada a rede local (perfis Privado e Dominio).
     - Nao cria pasta nova e nao altera a conta do usuario que executa o script.
@@ -49,7 +49,7 @@
 
 .NOTES
     Execute em um PowerShell como Administrador.
-    A senha da conta SMB e fixa neste script: AG2023melhor.
+    A senha da conta SMB e fixa neste script: 04632.
     Use somente em computadores que voce administra e com autorizacao.
 #>
 [CmdletBinding()]
@@ -66,7 +66,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $script:Marker = 'Compartilhar-Documentos.ps1'
 $script:ComputerName = $env:COMPUTERNAME
-$script:SmbPassword = 'AG2023melhor'
+$script:SmbPassword = '04632'
 
 # Se nao estiver elevado (e nao for -Check), reabre o proprio script via UAC.
 if (-not $Check) {
