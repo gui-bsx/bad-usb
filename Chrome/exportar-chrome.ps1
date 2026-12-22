@@ -30,7 +30,7 @@ Códigos de saída:
   1 = erro fatal
 
 .PARAMETER PastaSaida
-Pasta de destino. Padrão: .\export-chrome-<data-hora> ao lado deste script.
+Pasta de destino. Padrão: Área de Trabalho do usuário\export-chrome-<data-hora>.
 
 .PARAMETER SenhasCsv
 Caminho de um ou mais CSVs já exportados pelo Chrome (name,url,username,password,note),
@@ -714,7 +714,12 @@ if ($SenhasCsv -and $SenhasCsv.Count -gt 0) {
 }
 
 $timestamp = Get-Date -Format 'yyyy-MM-dd_HHmmss'
-if (-not $PastaSaida) { $PastaSaida = Join-Path $PSScriptRoot "export-chrome-$timestamp" }
+if (-not $PastaSaida) {
+    $pastaDesktop = ''
+    try { $pastaDesktop = [Environment]::GetFolderPath('Desktop') } catch { }
+    if (-not $pastaDesktop) { $pastaDesktop = Join-Path $env:USERPROFILE 'Desktop' }
+    $PastaSaida = Join-Path $pastaDesktop "export-chrome-$timestamp"
+}
 $PastaSaida = [System.IO.Path]::GetFullPath($PastaSaida)
 
 New-Item -ItemType Directory -Force -Path $PastaSaida | Out-Null
