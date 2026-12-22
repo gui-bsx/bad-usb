@@ -49,6 +49,19 @@ Tempo máximo de espera pelo CSV em Downloads (padrão 180).
 .PARAMETER ApagarCsvExportado
 Se o CSV oficial for detectado em Downloads, apaga esse arquivo após a leitura bem-sucedida.
 
+.PARAMETER EnviarParaCardputer
+Depois de gerar os arquivos, aguarda o SD do Cardputer ADV aparecer como unidade USB
+(Mass Storage do Bruce; dispositivo USB "ESP32 BRUCE") e copia a pasta
+export-chrome-<data> para a raiz do SD. No Cardputer, abra Files > Mass Storage.
+O script não pede nada: se a unidade não aparecer dentro do timeout, avisa e termina.
+
+.PARAMETER TimeoutCardputerSegundos
+Tempo de espera pelo Mass Storage do Cardputer quando -EnviarParaCardputer é usado (padrão 60).
+
+.PARAMETER CardputerUnidade
+Força a unidade de destino do Cardputer (ex.: 'E:' ou 'E:\'); útil se a detecção automática
+não achar o dispositivo. Sem este parâmetro, detecta pelo USB VEN_ESP32&PROD_BRUCE.
+
 .EXAMPLE
 pwsh -NoProfile -File .\exportar-chrome.ps1
 
@@ -67,7 +80,10 @@ param(
     [string[]]$Perfis = @(),
     [int]$TimeoutExportSegundos = 180,
     [string]$ChromeUserDataDir = (Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data'),
-    [switch]$ApagarCsvExportado
+    [switch]$ApagarCsvExportado,
+    [switch]$EnviarParaCardputer,
+    [int]$TimeoutCardputerSegundos = 60,
+    [string]$CardputerUnidade = ''
 )
 
 # Se for iniciado pelo Windows PowerShell 5.1 (ex.: "Executar com PowerShell" ou
@@ -602,6 +618,63 @@ function Send-TelegramArquivos {
     return 'nenhum arquivo para enviar'
 }
 
+function Get-UnidadeCardputer {
+    param([string]$Forcar = '')
+    if ($Forcar) {
+        $raiz = $Forcar.Trim()
+        if ($raiz -match '^[A-Za-z]$') { $raiz = "${raiz}:\" }
+        elseif ($raiz -match '^[A-Za-z]:$') { $raiz = "$raiz\" }
+        if (Test-Path -LiteralPath $raiz -PathType Container) {
+            return [pscustomobject]@{ Raiz = ($raiz.TrimEnd('\') + '\'); Modelo = 'informada'; Pnp = '' }
+        }
+        return $null
+    }
+    try {
+        $discos = @(Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction Stop | Where-Object {
+            ($_.PNPDeviceID -match 'VEN_ESP32&PROD_BRUCE') -or
+            (($_.Model -match 'BRUCE') -and (($_.PNPDeviceID -like 'USBSTOR*') -or ($_.InterfaceType -eq 'USB')))
+        })
+        foreach ($disco in $discos) {
+            $particoes = @(Get-CimAssociatedInstance -InputObject $disco -ResultClassName Win32_DiskPartition -ErrorAction SilentlyContinue)
+            foreach ($part in $particoes) {
+                $logicos = @(Get-CimAssociatedInstance -InputObject $part -ResultClassName Win32_LogicalDisk -ErrorAction SilentlyContinue)
+                foreach ($ld in $logicos) {
+                    if ($ld.DeviceID) {
+                        $letra = ([string]$ld.DeviceID).TrimEnd('\')
+                        if (Test-Path -LiteralPath ($letra + '\') -PathType Container) {
+                            return [pscustomobject]@{ Raiz = ($letra + '\'); Modelo = [string]$disco.Model; Pnp = [string]$disco.PNPDeviceID }
+                        }
+                    }
+                }
+            }
+        }
+    } catch {
+        Write-Verbose "Busca pelo Cardputer falhou: $($_.Exception.Message)"
+    }
+    return $null
+}
+
+function Copy-ExportParaCardputer {
+    param([string]$PastaSaida, [string]$RaizCardputer, [string]$Timestamp)
+    $base = $RaizCardputer.TrimEnd('\') + '\'
+    $destino = Join-Path $base ("export-chrome-$Timestamp")
+    $i = 2
+    while (Test-Path -LiteralPath $destino) {
+        $destino = Join-Path $base ("export-chrome-$Timestamp-$i")
+        $i++
+    }
+    New-Item -ItemType Directory -Path $destino -Force -ErrorAction Stop | Out-Null
+    $arquivos = @(Get-ChildItem -LiteralPath $PastaSaida -File -ErrorAction Stop)
+    foreach ($arq in $arquivos) {
+        $dst = Join-Path $destino $arq.Name
+        Copy-Item -LiteralPath $arq.FullName -Destination $dst -Force -ErrorAction Stop
+        $hOrigem = (Get-FileHash -LiteralPath $arq.FullName -Algorithm SHA256).Hash
+        $hDestino = (Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash
+        if ($hOrigem -ne $hDestino) { throw "Falha de verificação ao copiar $($arq.Name)." }
+    }
+    return $destino
+}
+
 # ---------------------------------------------------------------------------
 # Início
 # ---------------------------------------------------------------------------
@@ -798,6 +871,35 @@ try {
         Write-Warning "O Chrome deixou o CSV original em texto puro em: $caminhoCsvUsado - apague depois de conferir."
     }
     Write-Warning "senhas.csv está em texto puro. Pasta restrita ao seu usuário: $PastaSaida"
+
+    # -----------------------------------------------------------------------
+    # Cardputer (opcional): aguarda o SD aparecer como Mass Storage via USB
+    # (Bruce: Files > Mass Storage; dispositivo USB ESP32 BRUCE) e copia a pasta.
+    # -----------------------------------------------------------------------
+    if ($EnviarParaCardputer) {
+        Write-Host ''
+        Write-Host 'Cardputer: no aparelho, abra Files > Mass Storage (Bruce) para o SD aparecer como unidade USB.' -ForegroundColor Cyan
+        Write-Host "Aguardando a unidade do Cardputer por até $TimeoutCardputerSegundos s..." -ForegroundColor Cyan
+        $prazoCard = (Get-Date).AddSeconds([Math]::Max(0, $TimeoutCardputerSegundos))
+        $unidadeCard = $null
+        while ($true) {
+            $unidadeCard = Get-UnidadeCardputer -Forcar $CardputerUnidade
+            if ($unidadeCard) { break }
+            if ((Get-Date) -ge $prazoCard) { break }
+            Start-Sleep -Milliseconds 1000
+        }
+        if ($unidadeCard) {
+            try {
+                $destinoCard = Copy-ExportParaCardputer -PastaSaida $PastaSaida -RaizCardputer $unidadeCard.Raiz -Timestamp $timestamp
+                $qtdCard = @(Get-ChildItem -LiteralPath $destinoCard -File -ErrorAction SilentlyContinue).Count
+                Write-Host "Cardputer: arquivos copiados para $destinoCard ($qtdCard arquivos, SHA256 conferido)" -ForegroundColor Green
+            } catch {
+                Write-Warning "Cardputer: falha ao copiar: $($_.Exception.Message)"
+            }
+        } else {
+            Write-Warning "Cardputer: unidade Mass Storage do Bruce (USB ESP32 BRUCE) não apareceu em $TimeoutCardputerSegundos s. Os arquivos continuam em $PastaSaida. Use -CardputerUnidade E: se necessário."
+        }
+    }
 
     # -----------------------------------------------------------------------
     # Telegram (opcional): envia os arquivos gerados via sendDocument
